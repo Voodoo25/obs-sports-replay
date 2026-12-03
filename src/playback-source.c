@@ -133,6 +133,20 @@ struct sr_playback {
 /* ------------------------------------------------------------------ */
 /* replay acquisition                                                  */
 
+static bool is_capture_filter(obs_source_t *filter)
+{
+	const char *id = obs_source_get_unversioned_id(filter);
+	return strcmp(id, SR_CAPTURE_ID) == 0 || strcmp(id, SR_SCENE_CAPTURE_ID) == 0;
+}
+
+static struct sr_buffer *capture_filter_buffer(obs_source_t *filter)
+{
+	void *data = obs_obj_get_data(filter);
+	if (strcmp(obs_source_get_unversioned_id(filter), SR_SCENE_CAPTURE_ID) == 0)
+		return sr_scene_capture_get_buffer(data);
+	return sr_capture_get_buffer(data);
+}
+
 struct find_capture_ctx {
 	obs_source_t *found;
 };
@@ -143,7 +157,7 @@ static void find_capture_filter(obs_source_t *parent, obs_source_t *child, void 
 	struct find_capture_ctx *ctx = param;
 	if (ctx->found)
 		return;
-	if (strcmp(obs_source_get_unversioned_id(child), SR_CAPTURE_ID) == 0)
+	if (is_capture_filter(child))
 		ctx->found = child;
 }
 
@@ -239,7 +253,7 @@ static bool sr_playback_capture_replay_ex(struct sr_playback *p, bool play)
 	struct sr_replay replay;
 	bool got = false;
 	if (ctx.found) {
-		struct sr_buffer *buf = sr_capture_get_buffer(obs_obj_get_data(ctx.found));
+		struct sr_buffer *buf = capture_filter_buffer(ctx.found);
 		if (buf)
 			got = sr_buffer_snapshot(buf, &replay);
 	} else {
@@ -1052,7 +1066,7 @@ struct enum_capture_ctx {
 static void enum_filters_for_list(obs_source_t *parent, obs_source_t *child, void *param)
 {
 	struct enum_capture_ctx *ctx = param;
-	if (strcmp(obs_source_get_unversioned_id(child), SR_CAPTURE_ID) == 0) {
+	if (is_capture_filter(child)) {
 		const char *name = obs_source_get_name(parent);
 		obs_property_list_add_string(ctx->list, name, name);
 	}
@@ -1083,6 +1097,7 @@ static obs_properties_t *sr_playback_properties(void *data)
 
 	struct enum_capture_ctx ctx = {.list = list};
 	obs_enum_sources(enum_sources_for_list, &ctx);
+	obs_enum_scenes(enum_sources_for_list, &ctx);
 
 	obs_property_t *p = obs_properties_add_float_slider(props, S_SPEED, obs_module_text("Speed"), 10.0, 400.0, 5.0);
 	obs_property_float_set_suffix(p, " %");

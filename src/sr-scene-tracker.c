@@ -323,7 +323,10 @@ static void switch_to_source_scene_task(void *param)
 {
 	char *source_name = param;
 
-	char *scene = sr_find_scene_with_source(source_name);
+	/* a replay captured from a scene goes back to that very scene */
+	obs_source_t *source = obs_get_source_by_name(source_name);
+	char *scene = obs_scene_from_source(source) ? bstrdup(source_name) : sr_find_scene_with_source(source_name);
+	obs_source_release(source);
 	if (!scene) {
 		blog(LOG_WARNING, "[sports-replay] '%s' is not in any scene, returning to the previous one",
 		     source_name);

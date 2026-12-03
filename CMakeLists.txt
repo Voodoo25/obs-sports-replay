@@ -56,6 +56,7 @@ target_sources(
     src/sr-guard.c
     src/sr-codec.c
     src/capture-filter.c
+    src/scene-capture-filter.c
     src/playback-source.c
     src/sr-scene-tracker.c
     src/sr-clip.c

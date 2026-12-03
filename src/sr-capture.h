@@ -25,6 +25,7 @@ extern "C" {
 #endif
 
 #define SR_CAPTURE_ID "sports_replay_capture"
+#define SR_SCENE_CAPTURE_ID "sports_replay_mixi"
 #define SR_PLAYBACK_ID "sports_replay"
 
 /* Settings key on a playback source naming the camera source it captures
@@ -36,6 +37,9 @@ extern "C" {
  * of a source whose id is SR_CAPTURE_ID). Used by the playback source to
  * take replay snapshots. */
 struct sr_buffer *sr_capture_get_buffer(void *capture_data);
+
+/* Same, for a scene capture filter (SR_SCENE_CAPTURE_ID). */
+struct sr_buffer *sr_scene_capture_get_buffer(void *capture_data);
 
 /* Loads a saved replay file into the given Sports Replay playback source and
  * starts playing it (with the same controls as a live replay). Used by the
